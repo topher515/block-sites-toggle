@@ -27,10 +27,11 @@ The toolbar popup turns block sections on and off. **Mode: … · change…** op
 The worker lives in `worker/` (Cloudflare Workers + D1, free tier).
 
 ```sh
-cd worker && npx wrangler login   # once per machine that deploys; opens a browser
 make worker-deploy                # creates the D1 database, deploys, writes sync.local.json
 make build                        # bakes sync.local.json into this machine's build
 ```
+
+This is a Fast, Low-Stakes Site: the Worker lives in the Cloudflare account of that name, and `deploy.sh` gets its credentials from Bitwarden through `fls.run` (Chris's dotfiles `bin/`). No `wrangler login`.
 
 On another computer, either copy `sync.local.json` into the repo before `make build`, or paste the URL and token into **Settings → Sync**. `sync.local.json` is gitignored. It holds the token.
 

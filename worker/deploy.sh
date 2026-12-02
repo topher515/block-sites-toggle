@@ -2,10 +2,17 @@
 # Deploys the sync worker and writes ../sync.local.json ({ url, token }).
 # Idempotent: re-running reuses the database and token.
 #
-# Needs a one-time `npx wrangler login` (opens a browser).
+# A Fast, Low-Stakes Site (see the fast-low-stakes skill in Chris's dotfiles):
+# Cloudflare credentials come from Bitwarden through `fls.run` (dotfiles bin/).
+# No `wrangler login` needed.
 set -euo pipefail
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$SELF")"
+
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+  command -v fls.run >/dev/null || { echo "fls.run not on PATH (dotfiles bin/)." >&2; exit 1; }
+  exec fls.run "$SELF" "$@"
+fi
 
 # Wrangler needs Node 22+.
 major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
@@ -22,9 +29,8 @@ W="npx --no-install wrangler"
 SYNC_FILE=../sync.local.json
 DB_NAME=block-sites-sync
 
-if ! $W whoami 2>&1 | grep -q 'associated with the email'; then
-  echo "Not logged in to Cloudflare. Run this once, then re-run deploy:" >&2
-  echo "  cd $(pwd) && npx wrangler login" >&2
+if ! $W whoami 2>&1 | grep -q 'Fast, Low-Stakes Sites'; then
+  echo "The Cloudflare token doesn't reach the Fast, Low-Stakes Sites account. Check: fls.run --check" >&2
   exit 1
 fi
 
